@@ -1,5 +1,6 @@
+import 'package:catalyst/features/exam/presentation/widgets/add_question_action.dart';
+import 'package:catalyst/features/exam/presentation/widgets/components/add_question_option_item.dart';
 import 'package:flutter/material.dart';
-import 'package:catalyst/core/utils/app_colors.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
 
 class AddQuestionSheet extends StatelessWidget {
@@ -19,47 +20,33 @@ class AddQuestionSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          _optionItem(
+          AddQuestionOptionItem(
             icon: Icons.edit_note_outlined,
             label: "Add Manually",
-            onTap: () => Navigator.pop(context, 'manual'),
+            onTap: () => Navigator.pop(context, AddQuestionAction.manual),
           ),
-          _optionItem(
+          AddQuestionOptionItem(
             icon: Icons.upload_file_outlined,
             label: "Upload from File",
-            onTap: () => Navigator.pop(context, 'file'),
+            onTap: () => Navigator.pop(context, AddQuestionAction.file),
           ),
-          _optionItem(
+          AddQuestionOptionItem(
             icon: Icons.folder_special_outlined,
             label: "Choose from My Question Bank",
-            onTap: () => Navigator.pop(context, 'myBank'),
+            onTap: () => Navigator.pop(context, AddQuestionAction.bank),
           ),
-          _optionItem(
+          AddQuestionOptionItem(
             icon: Icons.public,
             label: "Choose from Global Question Bank",
-            onTap: () => Navigator.pop(context, 'globalBank'),
+            onTap: () => Navigator.pop(context, AddQuestionAction.globalBank),
           ),
-          _optionItem(
+          AddQuestionOptionItem(
             icon: Icons.auto_awesome,
             label: "Generate Questions with AI",
-            onTap: () => Navigator.pop(context, 'ai'),
+            onTap: () => Navigator.pop(context, AddQuestionAction.ai),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _optionItem({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      leading: Icon(icon, color: AppColors.color1, size: 26),
-      title: CustomText(text: label, fontSize: 15),
-      onTap: onTap,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      hoverColor: AppColors.color3.withOpacity(0.2),
     );
   }
 }

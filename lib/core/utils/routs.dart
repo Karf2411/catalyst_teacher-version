@@ -17,21 +17,22 @@ import 'package:catalyst/features/my%20classes/presentation/views/exam_students_
 import 'package:catalyst/features/my%20classes/presentation/views/student_review_view.dart';
 import 'package:catalyst/features/my%20classes/presentation/cubits/teacher_exams_cubit/teacher_exams_cubit.dart';
 import 'package:catalyst/features/my%20classes/presentation/cubits/exam_details_cubit/exam_details_cubit.dart';
-import 'package:catalyst/features/exam/presentation/cubits/create_exam_cubit/create_exam_cubit.dart';
-import 'package:catalyst/features/exam/presentation/views/exam_question_view.dart';
+import 'package:catalyst/features/exam/presentation/cubits/create_exam_info_cubit/create_exam_info_cubit.dart';
+import 'package:catalyst/features/exam/presentation/cubits/create_exam_questions_cubit/create_exam_questions_cubit.dart';
+import 'package:catalyst/features/exam/presentation/views/create_exam_view.dart';
+import 'package:catalyst/features/exam/presentation/views/exam_questions_view.dart';
 import 'package:catalyst/features/home/presentation/views/home_view.dart';
 import 'package:catalyst/features/my%20classes/presentation/cubits/create%20class%20cubit/create_class_cubit.dart';
 import 'package:catalyst/features/my%20classes/data/repos/my_classes_repo_impl.dart';
 import 'package:catalyst/features/my%20classes/presentation/cubits/get%20my%20classes%20cubit/get_my_classes_cubit_cubit.dart';
-import 'package:catalyst/features/roots.dart';
+import 'package:catalyst/core/navigation/roots.dart';
 import 'package:catalyst/features/splash/splash_view.dart';
 import 'package:catalyst/features/student%20requests/data/repos/student_requests_repo_impl.dart';
 import 'package:catalyst/features/student%20requests/presentation/cubits/approve%20reject%20request/approve_reject_request_cubit.dart';
 import 'package:catalyst/features/student%20requests/presentation/cubits/get%20students%20requests%20cubit/get_students_requests_cubit.dart';
 import 'package:catalyst/features/student%20requests/presentation/views/student_profile.dart';
 import 'package:catalyst/features/student%20requests/presentation/views/student_requests.dart';
-import 'package:catalyst/features/exam/presentation/views/create_exam_page.dart';
-import 'package:catalyst/features/my classes/presentation/views/my_classes_view.dart';
+import 'package:catalyst/features/my%20classes/presentation/views/my_classes_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,8 +44,8 @@ class Routs {
   static const String sendEmail = '/sendEmail';
   static const String root = '/root';
   static const String home = '/home';
-  static const String schedule = '/schedule';
-  static const String students = '/students';
+  static const String createExam = '/createExam';
+  static const String questionBank = '/questionBank';
   static const String autoGrade = '/autoGrade';
   static const String studentRequests = '/studentRequests';
   static const String studentProfile = '/studentProfile';
@@ -107,18 +108,14 @@ class Routs {
           child: EmailVerificationView(email: state.extra as String),
         ),
       ),
-      // GoRoute(
-      //   path: emailVerified,
-      //   builder: (context, state) => const EmailVerifiedView(),
-      // ),
       GoRoute(path: root, builder: (context, state) => const Root()),
       GoRoute(path: home, builder: (context, state) => const HomeView()),
 
       GoRoute(
-        path: students,
+        path: createExam,
         builder: (context, state) => MultiBlocProvider(
           providers: [
-            BlocProvider.value(value: getIt.get<CreateExamCubit>()),
+            BlocProvider.value(value: getIt.get<CreateExamInfoCubit>()),
             BlocProvider(
               create: (_) =>
                   GetMyClassesCubitCubit(getIt.get<MyClassesRepoImpl>()),
@@ -129,10 +126,12 @@ class Routs {
       ),
       GoRoute(
         path: examQuestions,
-        builder: (context, state) => BlocProvider.value(
-          value: getIt.get<CreateExamCubit>(),
-          child: ExamQuestionsPage(defaultPoints: state.extra as int?),
-        ),
+        builder: (context, state) {
+          return BlocProvider.value(
+            value: getIt.get<CreateExamQuestionsCubit>(),
+            child: ExamQuestionsPage(defaultPoints: state.extra as int?),
+          );
+        },
       ),
       GoRoute(
         path: autoGrade,

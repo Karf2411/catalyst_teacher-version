@@ -2,17 +2,17 @@ import 'package:catalyst/core/databases/api/constant.dart';
 import 'package:catalyst/core/databases/api/dio_service.dart';
 import 'package:catalyst/features/exam/data/models/question_model.dart';
 
-abstract class ExamRemoteDataSource {
+abstract class AiRemoteDataSource {
   Future<List<Question>> generateQuestionsWithAI({
     required String examId,
     required String userMessage,
   });
 }
 
-class ExamRemoteDataSourceImpl implements ExamRemoteDataSource {
+class AiRemoteDataSourceImpl implements AiRemoteDataSource {
   final DioService dioService;
 
-  ExamRemoteDataSourceImpl(this.dioService);
+  AiRemoteDataSourceImpl(this.dioService);
 
   @override
   Future<List<Question>> generateQuestionsWithAI({

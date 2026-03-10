@@ -1,7 +1,9 @@
 // lib/core/utils/service_locator.dart
 
 import 'package:catalyst/core/databases/api/dio_service.dart';
-import 'package:catalyst/features/exam/data/data_source/remote_data_source/exam_remote_data_source.dart';
+import 'package:catalyst/features/ai/data/data_sources/ai_remote_data_source.dart';
+import 'package:catalyst/features/ai/data/repos/ai_repo_impl.dart';
+import 'package:catalyst/features/ai/presentation/cubit/ai_cubit.dart';
 import 'package:catalyst/features/my%20classes/data/data_source/remote_data_source.dart';
 import 'package:catalyst/features/my%20classes/data/data_sources/exam_details_remote_data_source.dart';
 import 'package:catalyst/features/my%20classes/data/data_sources/student_review_remote_data_source.dart';
@@ -9,6 +11,10 @@ import 'package:catalyst/features/my%20classes/data/repos/exam_details_repo_impl
 import 'package:catalyst/features/my%20classes/data/repos/student_review_repo_impl.dart';
 import 'package:catalyst/features/my%20classes/presentation/cubits/exam_details_cubit/exam_details_cubit.dart';
 import 'package:catalyst/features/my%20classes/presentation/cubits/student_review_cubit/student_review_cubit.dart';
+import 'package:catalyst/features/exam/presentation/cubits/create_exam_info_cubit/create_exam_info_cubit.dart';
+import 'package:catalyst/features/exam/presentation/cubits/create_exam_questions_cubit/create_exam_questions_cubit.dart';
+import 'package:catalyst/features/exam/data/data_source/local_data_source/create_exam_local_data_source.dart';
+import 'package:catalyst/features/exam/data/repos/create_exam_repo_impl.dart';
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 
@@ -23,10 +29,10 @@ import 'package:catalyst/features/my classes/data/repos/my_classes_repo_impl.dar
 import 'package:catalyst/features/student requests/data/repos/student_requests_repo_impl.dart';
 import 'package:catalyst/features/student requests/presentation/cubits/approve reject request/approve_reject_request_cubit.dart';
 
-// ===== create exam =====
-import 'package:catalyst/features/exam/data/data_source/local_data_source/create_exam_local_data_source.dart';
-import 'package:catalyst/features/exam/data/repos/create_exam_repo_impl.dart';
-import 'package:catalyst/features/exam/presentation/cubits/create_exam_cubit/create_exam_cubit.dart';
+// ===== question bank =====
+import 'package:catalyst/features/question_bank/data/repos/question_bank_repo_impl.dart';
+import 'package:catalyst/features/question_bank/domain/repo/question_bank_repo.dart';
+import 'package:catalyst/features/question_bank/presentation/cubit/question_bank_cubit.dart';
 
 // ===== teacher exam review =====
 import 'package:catalyst/features/my classes/data/data_sources/teacher_exam_remote_data_source.dart';
@@ -53,12 +59,10 @@ void setupServiceLocator() {
   );
 
   // ========== MY CLASSES ==========
-  // Register the remote data source first
   getIt.registerLazySingleton<MyClassesRemoteDataSource>(
     () => MyClassesRemoteDataSourceImpl(dioService: getIt<DioService>()),
   );
 
-  // Then register the repo that depends on it
   getIt.registerLazySingleton<MyClassesRepoImpl>(
     () => MyClassesRepoImpl(
       dioService: getIt<DioService>(),
@@ -80,22 +84,38 @@ void setupServiceLocator() {
     () => CreateExamLocalDataSourceImpl(),
   );
 
-  getIt.registerLazySingleton<ExamRemoteDataSource>(
-    () => ExamRemoteDataSourceImpl(getIt<DioService>()),
+  // ========== AI FEATURE ==========
+  getIt.registerLazySingleton<AiRemoteDataSource>(
+    () => AiRemoteDataSourceImpl(getIt<DioService>()),
+  );
+
+  getIt.registerLazySingleton<AiRepoImpl>(
+    () => AiRepoImpl(getIt<AiRemoteDataSource>()),
+  );
+
+  getIt.registerFactory<AiCubit>(() => AiCubit(getIt<AiRepoImpl>()));
+
+  // ========== QUESTION BANK ==========
+  getIt.registerLazySingleton<QuestionBankRepo>(() => QuestionBankRepoImpl());
+
+  getIt.registerFactory<QuestionBankCubit>(
+    () => QuestionBankCubit(getIt<QuestionBankRepo>()),
   );
 
   // Repo (اللي الكيوبيد بيستخدمه)
   getIt.registerLazySingleton<CreateExamRepoImpl>(
     () => CreateExamRepoImpl(
       getIt.get<CreateExamLocalDataSource>(),
-      getIt.get<ExamRemoteDataSource>(),
       getIt.get<DioService>(),
     ),
   );
 
-  // Cubit
-  getIt.registerLazySingleton<CreateExamCubit>(
-    () => CreateExamCubit(getIt.get<CreateExamRepoImpl>()),
+  // Cubits
+  getIt.registerLazySingleton<CreateExamInfoCubit>(
+    () => CreateExamInfoCubit(getIt.get<CreateExamRepoImpl>()),
+  );
+  getIt.registerLazySingleton<CreateExamQuestionsCubit>(
+    () => CreateExamQuestionsCubit(getIt.get<CreateExamRepoImpl>()),
   );
 
   // ========== TEACHER EXAM REVIEW ==========

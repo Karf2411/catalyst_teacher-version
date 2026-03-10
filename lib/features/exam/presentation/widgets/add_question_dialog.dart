@@ -1,10 +1,11 @@
+import 'package:catalyst/features/exam/presentation/widgets/dialogs/add_question/sections/add_question_actions_section.dart';
+import 'package:catalyst/features/exam/presentation/widgets/dialogs/add_question/sections/add_question_form_section.dart';
 import 'package:catalyst/core/widgets/custom_textformfield.dart';
-import 'package:catalyst/features/exam/presentation/widgets/mcq_options_section.dart';
+import 'package:catalyst/core/widgets/custom_text.dart';
+import 'package:catalyst/features/exam/presentation/widgets/dialogs/add_question/sections/question_options_section.dart';
 import 'package:flutter/material.dart';
 import 'package:catalyst/core/widgets/custom_dialog.dart';
 import 'package:catalyst/core/utils/vlidation.dart';
-import 'package:catalyst/core/utils/app_colors.dart';
-import 'package:catalyst/core/widgets/custom_text.dart';
 import 'package:catalyst/features/exam/data/models/question_model.dart';
 
 class AddQuestionDialog extends StatefulWidget {
@@ -110,152 +111,96 @@ class _AddQuestionDialogState extends State<AddQuestionDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // title
-              Row(
-                children: [
-                  Expanded(
-                    child: CustomText(
-                      text: widget.isEditing
-                          ? "Edit Question"
-                          : "Add Question Manually",
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ],
+              // Title
+              Align(
+                alignment: Alignment.centerLeft,
+                child: CustomText(
+                  text: widget.isEditing
+                      ? "Edit Question"
+                      : "Add Question Manually",
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
-              // Question
-              CustomTextformfield(
-                hintText: "Question",
-                controller: _questionController,
-                validator: Validation.validateQuestion,
-              ),
-              const SizedBox(height: 12),
-              CustomTextformfield(
-                hintText: "Points",
-                controller: _pointsController,
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty) return "Required";
-                  if (int.tryParse(value) == null) return "Invalid number";
-                  return null;
+              // Form Section (Question, Points, Type)
+              AddQuestionFormSection(
+                questionController: _questionController,
+                pointsController: _pointsController,
+                selectedType: _selectedType,
+                onTypeChanged: (v) {
+                  if (v == null) return;
+                  setState(() {
+                    _selectedType = v;
+                    _optionsError = null;
+                    _answerExtraError = null;
+                    _selectedIndices.clear();
+
+                    if (_selectedType == QuestionType.mcq &&
+                        _optionControllers.isEmpty) {
+                      _optionControllers.addAll([
+                        TextEditingController(),
+                        TextEditingController(),
+                      ]);
+                    }
+                  });
                 },
               ),
-              const SizedBox(height: 24),
 
-              // Question Type & Options Container
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.black26, width: 1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Type
-                    DropdownButtonFormField<QuestionType>(
-                      initialValue: _selectedType,
-                      items: const [
-                        DropdownMenuItem(
-                          value: QuestionType.mcq,
-                          child: Text('MCQ'),
-                        ),
-                        DropdownMenuItem(
-                          value: QuestionType.shortAnswer,
-                          child: Text('Short Answer'),
-                        ),
-                        DropdownMenuItem(
-                          value: QuestionType.trueFalse,
-                          child: Text('True/False'),
-                        ),
-                      ],
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: const Color(0xFFDCDEE1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                      onChanged: (v) {
-                        if (v == null) return;
-                        setState(() {
-                          _selectedType = v;
-                          _optionsError = null;
-                          _answerExtraError = null;
-                          _selectedIndices.clear();
-
-                          // ensure controllers exist for mcq
-                          if (_selectedType == QuestionType.mcq &&
-                              _optionControllers.isEmpty) {
-                            _optionControllers.addAll([
-                              TextEditingController(),
-                              TextEditingController(),
-                            ]);
-                          }
-                        });
-                      },
-                    ),
-
-                    // Options (MCQ)
-                    if (_selectedType == QuestionType.mcq)
-                      McqOptionsSection(
-                        controllers: _optionControllers,
-                        correctIndices: _selectedIndices,
-                        errorText: _optionsError,
-                        onToggleCorrect: (index) {
-                          setState(() {
-                            if (_selectedIndices.contains(index)) {
-                              _selectedIndices.remove(index);
-                            } else {
-                              _selectedIndices.add(index);
-                            }
-                            _answerExtraError = null;
-                          });
-                        },
-                        onAddOption: () {
-                          setState(() {
-                            _optionControllers.add(TextEditingController());
-                            _optionsError = Validation.validateMcqOptions(
-                              _optionControllers,
-                            );
-                          });
-                        },
-                        onRemoveOption: (index) {
-                          setState(() {
-                            _optionControllers.removeAt(index);
-                            _optionsError = Validation.validateMcqOptions(
-                              _optionControllers,
-                            );
-                          });
-                        },
-                        onOptionsChanged: (_) {
-                          setState(() {
-                            _optionsError = Validation.validateMcqOptions(
-                              _optionControllers,
-                            );
-                            _answerExtraError = null;
-                            final options = _optionControllers
-                                .map((c) => c.text.trim())
-                                .toList();
-                            _answerExtraError = Validation.validateMcqAnswer(
-                              _answerController.text,
-                              options,
-                            );
-                          });
-                        },
-                      ),
-                  ],
-                ),
+              // Options Section (Only for MCQ)
+              QuestionOptionsSection(
+                selectedType: _selectedType,
+                optionControllers: _optionControllers,
+                selectedIndices: _selectedIndices,
+                optionsError: _optionsError,
+                onToggleCorrect: (index) {
+                  setState(() {
+                    if (_selectedIndices.contains(index)) {
+                      _selectedIndices.remove(index);
+                    } else {
+                      _selectedIndices.add(index);
+                    }
+                    _answerExtraError = null;
+                  });
+                },
+                onAddOption: () {
+                  setState(() {
+                    _optionControllers.add(TextEditingController());
+                    _optionsError = Validation.validateMcqOptions(
+                      _optionControllers,
+                    );
+                  });
+                },
+                onRemoveOption: (index) {
+                  setState(() {
+                    _optionControllers.removeAt(index);
+                    _optionsError = Validation.validateMcqOptions(
+                      _optionControllers,
+                    );
+                  });
+                },
+                onOptionsChanged: (_) {
+                  setState(() {
+                    _optionsError = Validation.validateMcqOptions(
+                      _optionControllers,
+                    );
+                    _answerExtraError = null;
+                    final options = _optionControllers
+                        .map((c) => c.text.trim())
+                        .toList();
+                    _answerExtraError = Validation.validateMcqAnswer(
+                      _answerController.text,
+                      options,
+                    );
+                  });
+                },
               ),
-              const SizedBox(height: 20),
 
-              // Answer (Hidden for MCQ as it uses the switches)
-              if (_selectedType != QuestionType.mcq)
+              // Answer Section (For non-MCQ)
+              if (_selectedType != QuestionType.mcq) ...[
+                const SizedBox(height: 20),
                 CustomTextformfield(
                   hintText: "Answer",
                   controller: _answerController,
@@ -266,6 +211,9 @@ class _AddQuestionDialogState extends State<AddQuestionDialog> {
                     return Validation.validateAnswer(value);
                   },
                 ),
+              ],
+
+              // Extra Error Display
               if (_answerExtraError != null) ...[
                 const SizedBox(height: 4),
                 Align(
@@ -279,26 +227,11 @@ class _AddQuestionDialogState extends State<AddQuestionDialog> {
 
               const SizedBox(height: 14),
 
-              // Actions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const CustomText(text: "Cancel"),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.color1,
-                    ),
-                    onPressed: _onSubmitPressed,
-                    child: CustomText(
-                      text: widget.isEditing ? "Update" : "Add",
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
+              // Actions Section
+              AddQuestionActionsSection(
+                isEditing: widget.isEditing,
+                onCancel: () => Navigator.pop(context),
+                onSubmit: _onSubmitPressed,
               ),
             ],
           ),

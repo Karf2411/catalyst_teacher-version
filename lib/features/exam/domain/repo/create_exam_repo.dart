@@ -19,11 +19,7 @@ abstract class CreateExamRepo {
   Future<Either<Failure, void>> clearExamInfo();
   Future<Either<Failure, String>> createExam(
     String lessonId,
-    Map<String, dynamic> examData,
+    ExamInfo examInfo,
+    List<Question> questions,
   );
-
-  Future<Either<Failure, List<Question>>> generateQuestionsWithAI({
-    required String examId,
-    required String userMessage,
-  });
 }

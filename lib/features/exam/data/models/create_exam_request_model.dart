@@ -1,3 +1,6 @@
+import 'package:catalyst/features/exam/data/models/exam_info_model.dart';
+import 'package:catalyst/features/exam/data/models/question_model.dart';
+
 class CreateExamRequestModel {
   final String examName;
   final int maxGrade;
@@ -18,6 +21,26 @@ class CreateExamRequestModel {
     this.closingDate,
     required this.questions,
   });
+
+  factory CreateExamRequestModel.fromDomain(
+    ExamInfo info,
+    List<Question> questions,
+  ) {
+    return CreateExamRequestModel(
+      examName: info.title ?? 'Untitled Exam',
+      maxGrade: info.totalMarks ?? 0,
+      examDateTime:
+          info.scheduledAt?.toIso8601String() ??
+          DateTime.now().toIso8601String(),
+      durationMinutes: info.durationMinutes ?? 60,
+      defaultPoints: info.defaultPoints ?? 1,
+      examType: info.examType ?? 'Midterm',
+      closingDate: info.closingDate?.toIso8601String(),
+      questions: questions
+          .map((q) => QuestionRequestModel.fromDomain(q))
+          .toList(),
+    );
+  }
 
   Map<String, dynamic> toJson() {
     return {
@@ -49,6 +72,35 @@ class QuestionRequestModel {
     required this.maxPoints,
     this.correctAnswer,
   });
+
+  factory QuestionRequestModel.fromDomain(Question q) {
+    final isMcq =
+        q.type == QuestionType.mcq || q.type == QuestionType.trueFalse;
+    return QuestionRequestModel(
+      text: q.text,
+      type: _mapQuestionType(q.type),
+      options: isMcq ? (q.options ?? []) : null,
+      correctOptionIndex: isMcq
+          ? q.answer
+                .split(',')
+                .where((s) => s.isNotEmpty)
+                .map((e) => int.parse(e))
+                .toList()
+          : null,
+      maxPoints: q.points ?? 1,
+      correctAnswer: isMcq ? null : q.answer,
+    );
+  }
+
+  static String _mapQuestionType(QuestionType type) {
+    switch (type) {
+      case QuestionType.mcq:
+      case QuestionType.trueFalse:
+        return 'MCQ';
+      case QuestionType.shortAnswer:
+        return 'WRITING';
+    }
+  }
 
   Map<String, dynamic> toJson() {
     return {

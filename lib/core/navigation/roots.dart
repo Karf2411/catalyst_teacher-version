@@ -3,9 +3,9 @@ import 'package:catalyst/core/utils/service_locator.dart';
 import 'package:catalyst/core/widgets/app_bar.dart';
 import 'package:catalyst/core/widgets/base_scaffold.dart';
 
-import 'package:catalyst/features/bubble_liquid_glass_navbar.dart';
+import 'package:catalyst/core/navigation/bubble_liquid_glass_navbar.dart';
 import 'package:catalyst/features/drawer/drawer.dart';
-import 'package:catalyst/features/exam/presentation/cubits/create_exam_cubit/create_exam_cubit.dart';
+import 'package:catalyst/features/exam/presentation/cubits/create_exam_info_cubit/create_exam_info_cubit.dart';
 import 'package:catalyst/features/home/presentation/views/home_view.dart';
 import 'package:catalyst/features/my%20classes/presentation/cubits/create%20class%20cubit/create_class_cubit.dart';
 import 'package:catalyst/features/my%20classes/data/repos/my_classes_repo_impl.dart';
@@ -16,7 +16,7 @@ import 'package:catalyst/features/student%20requests/data/repos/student_requests
 import 'package:catalyst/features/student%20requests/presentation/cubits/approve%20reject%20request/approve_reject_request_cubit.dart';
 import 'package:catalyst/features/student%20requests/presentation/cubits/get%20students%20requests%20cubit/get_students_requests_cubit.dart';
 import 'package:catalyst/features/student%20requests/presentation/views/student_requests.dart';
-import 'package:catalyst/features/exam/presentation/views/create_exam_page.dart';
+import 'package:catalyst/features/exam/presentation/views/create_exam_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 //import 'package:liquid_glass_navbar/liquid_glass_navbar.dart';
@@ -55,7 +55,7 @@ class _RootState extends State<Root> {
       child: const StudentRequestsView(),
     ),
     BlocProvider.value(
-      value: getIt.get<CreateExamCubit>(),
+      value: getIt.get<CreateExamInfoCubit>(),
       child: const CreateExamPage(),
     ),
   ];

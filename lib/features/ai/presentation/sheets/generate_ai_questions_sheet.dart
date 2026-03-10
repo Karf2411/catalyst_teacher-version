@@ -1,20 +1,14 @@
 import 'package:catalyst/core/utils/app_colors.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
-import 'package:catalyst/features/exam/data/models/question_model.dart';
-import 'package:catalyst/features/exam/presentation/cubits/create_exam_cubit/create_exam_cubit.dart';
-import 'package:catalyst/features/exam/presentation/cubits/create_exam_cubit/create_exam_state.dart';
+import 'package:catalyst/features/ai/presentation/cubit/ai_cubit.dart';
+import 'package:catalyst/features/ai/presentation/cubit/ai_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class GenerateAIQuestionsSheet extends StatefulWidget {
-  const GenerateAIQuestionsSheet({
-    super.key,
-    required this.examId,
-    required this.onQuestionsGenerated,
-  });
+  const GenerateAIQuestionsSheet({super.key, required this.examId});
 
   final String examId;
-  final ValueChanged<List<Question>> onQuestionsGenerated;
 
   @override
   State<GenerateAIQuestionsSheet> createState() =>
@@ -34,7 +28,7 @@ class _GenerateAIQuestionsSheetState extends State<GenerateAIQuestionsSheet> {
     final prompt = _promptController.text.trim();
     if (prompt.isEmpty) return;
 
-    context.read<CreateExamCubit>().generateQuestionsWithAI(
+    context.read<AiCubit>().generateQuestionsWithAI(
       examId: widget.examId,
       userMessage: prompt,
     );
@@ -42,20 +36,20 @@ class _GenerateAIQuestionsSheetState extends State<GenerateAIQuestionsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<CreateExamCubit, CreateExamState>(
+    return BlocConsumer<AiCubit, AiState>(
       listener: (context, state) {
-        if (state is GenerateAIQuestionsSuccess) {
-          widget.onQuestionsGenerated(state.questions);
-          Navigator.pop(context);
-        } else if (state is CreateExamError) {
+        if (state is AiSuccess) {
+          // Success! Return the questions back to the caller
+          Navigator.pop(context, state.questions);
+        } else if (state is AiError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message), backgroundColor: Colors.red),
           );
-          Navigator.pop(context);
+          // Optional: Keep the sheet open so user can try again
         }
       },
       builder: (context, state) {
-        final isLoading = state is GenerateAIQuestionsLoading;
+        final isLoading = state is AiLoading;
 
         return Padding(
           padding: EdgeInsets.only(
