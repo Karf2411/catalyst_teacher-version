@@ -22,7 +22,7 @@ class AddQuestionFormSection extends StatelessWidget {
     return Column(
       children: [
         CustomTextformfield(
-          hintText: "Question",
+          hintText: "QuestionModelHive",
           controller: questionController,
           validator: Validation.validateQuestion,
         ),

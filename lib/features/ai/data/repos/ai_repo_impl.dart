@@ -11,7 +11,7 @@ class AiRepoImpl implements AiRepo {
   AiRepoImpl(this._aiRemoteDataSource);
 
   @override
-  Future<Either<Failure, List<Question>>> generateQuestionsWithAI({
+  Future<Either<Failure, List<QuestionModelHive>>> generateQuestionsWithAI({
     required String examId,
     required String userMessage,
   }) async {

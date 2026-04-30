@@ -25,10 +25,11 @@ void main() async {
   Hive.registerAdapter(ExamInfoAdapter());
   Hive.registerAdapter(QuestionTypeAdapter());
   Hive.registerAdapter(QuestionAdapter());
+  Hive.registerAdapter(QuestionSourceAdapter());
 
   // open boxes
   await Hive.openBox<ExamInfo>(Constant.examInfoKey);
-  await Hive.openBox<Question>(Constant.questionsKey);
+  await Hive.openBox<QuestionModelHive>(Constant.questionsKey);
 
   // load env
   await dotenv.load(fileName: ".env");

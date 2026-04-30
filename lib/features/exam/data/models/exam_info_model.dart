@@ -37,36 +37,4 @@ class ExamInfo {
     this.examType,
     this.closingDate,
   });
-
-  factory ExamInfo.fromJson(Map<String, dynamic> json) {
-    return ExamInfo(
-      title: json['title'] as String?,
-      description: json['description'] as String?,
-      totalMarks: json['totalMarks'] as int?,
-      durationMinutes: json['durationMinutes'] as int?,
-      scheduledAt: json['scheduledAt'] != null
-          ? DateTime.parse(json['scheduledAt'] as String)
-          : null,
-      classIds: (json['classIds'] as List?)?.cast<String>() ?? [],
-      defaultPoints: json['defaultPoints'] as int?,
-      examType: json['examType'] as String?,
-      closingDate: json['closingDate'] != null
-          ? DateTime.parse(json['closingDate'] as String)
-          : null,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'title': title,
-      'description': description,
-      'totalMarks': totalMarks,
-      'durationMinutes': durationMinutes,
-      'scheduledAt': scheduledAt?.toIso8601String(),
-      'classIds': classIds,
-      'defaultPoints': defaultPoints,
-      'examType': examType,
-      'closingDate': closingDate?.toIso8601String(),
-    };
-  }
 }

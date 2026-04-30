@@ -3,7 +3,7 @@ import 'package:catalyst/core/databases/api/dio_service.dart';
 import 'package:catalyst/features/exam/data/models/question_model.dart';
 
 abstract class AiRemoteDataSource {
-  Future<List<Question>> generateQuestionsWithAI({
+  Future<List<QuestionModelHive>> generateQuestionsWithAI({
     required String examId,
     required String userMessage,
   });
@@ -15,7 +15,7 @@ class AiRemoteDataSourceImpl implements AiRemoteDataSource {
   AiRemoteDataSourceImpl(this.dioService);
 
   @override
-  Future<List<Question>> generateQuestionsWithAI({
+  Future<List<QuestionModelHive>> generateQuestionsWithAI({
     required String examId,
     required String userMessage,
   }) async {
@@ -32,7 +32,10 @@ class AiRemoteDataSourceImpl implements AiRemoteDataSource {
 
     return List.generate(
       rawList.length,
-      (i) => Question.fromAIJson(rawList[i] as Map<String, dynamic>, index: i),
+      (i) => QuestionModelHive.fromAIJson(
+        rawList[i] as Map<String, dynamic>,
+        index: i,
+      ),
     );
   }
 }

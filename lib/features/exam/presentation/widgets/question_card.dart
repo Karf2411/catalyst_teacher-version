@@ -12,7 +12,7 @@ class QuestionCard extends StatelessWidget {
     required this.onDelete,
   });
 
-  final Question question;
+  final QuestionModelHive question;
   final int index;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -25,6 +25,28 @@ class QuestionCard extends StatelessWidget {
         return 'Short Answer';
       case QuestionType.trueFalse:
         return 'True/False';
+    }
+  }
+
+  String get sourceLabel {
+    switch (question.source) {
+      case QuestionSource.manual:
+        return 'Manual';
+      case QuestionSource.ai:
+        return 'AI';
+      case QuestionSource.bank:
+        return 'Bank';
+    }
+  }
+
+  Color get sourceColor {
+    switch (question.source) {
+      case QuestionSource.manual:
+        return Colors.orange;
+      case QuestionSource.ai:
+        return Colors.purple;
+      case QuestionSource.bank:
+        return Colors.blue;
     }
   }
 
@@ -43,20 +65,43 @@ class QuestionCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.color1,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: CustomText(
-                  text: typeLabel,
-                  color: Colors.white,
-                  fontSize: 12,
-                ),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.color1,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: CustomText(
+                      text: typeLabel,
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: sourceColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: sourceColor, width: 0.8),
+                    ),
+                    child: CustomText(
+                      text: sourceLabel,
+                      color: sourceColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
               Row(
                 children: [

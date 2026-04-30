@@ -23,7 +23,7 @@ class ExamClassDropdown extends StatelessWidget {
         const ExamLabel(text: 'Select Class'),
         ExamDropdown(
           child: DropdownButtonHideUnderline(
-            child: DropdownButton<Lesson>(
+            child: DropdownButtonFormField<Lesson>(
               value: availableClasses.any((c) => c.id == selectedClass?.id)
                   ? availableClasses.firstWhere(
                       (c) => c.id == selectedClass?.id,
@@ -42,6 +42,13 @@ class ExamClassDropdown extends StatelessWidget {
                   .toList(),
               onChanged: onChanged,
               dropdownColor: Colors.white,
+              validator: (value) =>
+                  value == null ? 'Please select a class' : null,
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
             ),
           ),
         ),

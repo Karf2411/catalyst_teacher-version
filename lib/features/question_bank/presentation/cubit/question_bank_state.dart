@@ -7,11 +7,20 @@ class QuestionBankInitial extends QuestionBankState {}
 class QuestionBankLoading extends QuestionBankState {}
 
 class QuestionBankSuccess extends QuestionBankState {
-  final List<Question> questions;
+  final List<QuestionModelHive> questions;
   QuestionBankSuccess(this.questions);
 }
 
 class QuestionBankError extends QuestionBankState {
   final String message;
   QuestionBankError(this.message);
+}
+
+class AddQuestionsLoading extends QuestionBankState {}
+
+class AddQuestionsSuccess extends QuestionBankState {}
+
+class AddQuestionsError extends QuestionBankState {
+  final String message;
+  AddQuestionsError(this.message);
 }

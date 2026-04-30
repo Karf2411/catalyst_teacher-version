@@ -12,8 +12,9 @@ class CreateExamQuestionsError extends CreateExamQuestionsState {
 }
 
 class CreateExamQuestionsLoaded extends CreateExamQuestionsState {
-  final List<Question> questions;
-  CreateExamQuestionsLoaded(this.questions);
+  final List<QuestionModelHive> questions;
+  final String? classId;
+  CreateExamQuestionsLoaded(this.questions, {this.classId});
 }
 
 class CreateExamQuestionsFinalSuccess extends CreateExamQuestionsState {

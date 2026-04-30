@@ -7,7 +7,7 @@ class AiInitial extends AiState {}
 class AiLoading extends AiState {}
 
 class AiSuccess extends AiState {
-  final List<Question> questions;
+  final List<QuestionModelHive> questions;
   AiSuccess(this.questions);
 }
 

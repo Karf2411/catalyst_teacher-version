@@ -21,6 +21,8 @@ class EndPoint {
   static final String studentExamAnswers = dotenv.env['STUDENT_EXAM_ANSWERS']!;
   static final String verifyStudentExam = dotenv.env['VERIFY_STUDENT_EXAM']!;
   static final String completeExam = dotenv.env['COMPLETE_EXAM']!;
+  static final String addQuestionToBank = dotenv.env['ADD_QUESTION_TO_BANK']!;
+  static final String getQuestionBank = dotenv.env['GET_QUESTION_BANK']!;
   static const String generateAIQuestions = '/api/exam-generator/generate';
 }
 

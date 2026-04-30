@@ -33,6 +33,8 @@ import 'package:catalyst/features/student%20requests/presentation/cubits/get%20s
 import 'package:catalyst/features/student%20requests/presentation/views/student_profile.dart';
 import 'package:catalyst/features/student%20requests/presentation/views/student_requests.dart';
 import 'package:catalyst/features/my%20classes/presentation/views/my_classes_view.dart';
+import 'package:catalyst/features/question_bank/presentation/cubit/question_bank_cubit.dart';
+import 'package:catalyst/features/question_bank/presentation/views/my_question_bank_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -57,6 +59,7 @@ class Routs {
   static const String classExams = '/classExams';
   static const String emailVerification = '/emailVerification';
   static const String emailVerified = '/emailVerified';
+  static const String myQuestionBank = '/myQuestionBank';
 
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
@@ -127,9 +130,16 @@ class Routs {
       GoRoute(
         path: examQuestions,
         builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final defaultPoints = extra?['defaultPoints'] as int?;
+          final classId = extra?['classId'] as String?;
+
           return BlocProvider.value(
             value: getIt.get<CreateExamQuestionsCubit>(),
-            child: ExamQuestionsPage(defaultPoints: state.extra as int?),
+            child: ExamQuestionsPage(
+              defaultPoints: defaultPoints,
+              classId: classId,
+            ),
           );
         },
       ),
@@ -189,6 +199,16 @@ class Routs {
           create: (context) => getIt.get<StudentReviewCubit>(),
           child: StudentReviewView(studentExamId: state.extra as int),
         ),
+      ),
+      GoRoute(
+        path: myQuestionBank,
+        builder: (context, state) {
+          final lessonId = state.extra as String? ?? '';
+          return BlocProvider(
+            create: (context) => getIt.get<QuestionBankCubit>(),
+            child: MyQuestionBankView(lessonId: lessonId),
+          );
+        },
       ),
     ],
   );

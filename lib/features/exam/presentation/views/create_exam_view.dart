@@ -81,7 +81,10 @@ class _CreateExamPageState extends State<CreateExamPage> {
     if (state is CreateExamInfoSaved) {
       GoRouter.of(context).push(
         Routs.examQuestions,
-        extra: int.tryParse(_controller.defaultPointsController.text.trim()),
+        extra: {
+          'defaultPoints': int.tryParse(_controller.defaultPointsController.text.trim()),
+          'classId': _controller.selectedClass?.id.toString(),
+        },
       );
     }
     if (state is CreateExamInfoError) {

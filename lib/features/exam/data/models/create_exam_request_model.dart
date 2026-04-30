@@ -9,7 +9,8 @@ class CreateExamRequestModel {
   final int defaultPoints;
   final String examType;
   final String? closingDate;
-  final List<QuestionRequestModel> questions;
+  final List<QuestionModelApi> questions;
+  final List<int> ids;
 
   CreateExamRequestModel({
     required this.examName,
@@ -20,12 +21,20 @@ class CreateExamRequestModel {
     required this.examType,
     this.closingDate,
     required this.questions,
+    required this.ids,
   });
 
   factory CreateExamRequestModel.fromDomain(
     ExamInfo info,
-    List<Question> questions,
+    List<QuestionModelHive> questions,
   ) {
+    final bankQuestions = questions
+        .where((q) => q.source == QuestionSource.bank)
+        .toList();
+    final otherQuestions = questions
+        .where((q) => q.source != QuestionSource.bank)
+        .toList();
+
     return CreateExamRequestModel(
       examName: info.title ?? 'Untitled Exam',
       maxGrade: info.totalMarks ?? 0,
@@ -36,8 +45,12 @@ class CreateExamRequestModel {
       defaultPoints: info.defaultPoints ?? 1,
       examType: info.examType ?? 'Midterm',
       closingDate: info.closingDate?.toIso8601String(),
-      questions: questions
-          .map((q) => QuestionRequestModel.fromDomain(q))
+      questions: otherQuestions
+          .map((q) => QuestionModelApi.fromDomain(q))
+          .toList(),
+      ids: bankQuestions
+          .map((q) => int.tryParse(q.id) ?? 0)
+          .where((id) => id != 0)
           .toList(),
     );
   }
@@ -52,11 +65,12 @@ class CreateExamRequestModel {
       'examType': examType,
       'closingDate': closingDate,
       'questions': questions.map((q) => q.toJson()).toList(),
+      'bankQuestions': ids,
     };
   }
 }
 
-class QuestionRequestModel {
+class QuestionModelApi {
   final String text;
   final String type;
   final List<String>? options;
@@ -64,7 +78,7 @@ class QuestionRequestModel {
   final int maxPoints;
   final String? correctAnswer;
 
-  QuestionRequestModel({
+  QuestionModelApi({
     required this.text,
     required this.type,
     this.options,
@@ -73,12 +87,12 @@ class QuestionRequestModel {
     this.correctAnswer,
   });
 
-  factory QuestionRequestModel.fromDomain(Question q) {
+  factory QuestionModelApi.fromDomain(QuestionModelHive q) {
     final isMcq =
         q.type == QuestionType.mcq || q.type == QuestionType.trueFalse;
-    return QuestionRequestModel(
+    return QuestionModelApi(
       text: q.text,
-      type: _mapQuestionType(q.type),
+      type: q.type.toApiString(),
       options: isMcq ? (q.options ?? []) : null,
       correctOptionIndex: isMcq
           ? q.answer
@@ -90,16 +104,6 @@ class QuestionRequestModel {
       maxPoints: q.points ?? 1,
       correctAnswer: isMcq ? null : q.answer,
     );
-  }
-
-  static String _mapQuestionType(QuestionType type) {
-    switch (type) {
-      case QuestionType.mcq:
-      case QuestionType.trueFalse:
-        return 'MCQ';
-      case QuestionType.shortAnswer:
-        return 'WRITING';
-    }
   }
 
   Map<String, dynamic> toJson() {

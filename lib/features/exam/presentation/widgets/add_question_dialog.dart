@@ -16,8 +16,8 @@ class AddQuestionDialog extends StatefulWidget {
     this.defaultPoints,
   });
 
-  final void Function(Question question) onSubmit;
-  final Question? initialQuestion;
+  final void Function(QuestionModelHive question) onSubmit;
+  final QuestionModelHive? initialQuestion;
   final int? defaultPoints;
 
   bool get isEditing => initialQuestion != null;
@@ -116,8 +116,8 @@ class _AddQuestionDialogState extends State<AddQuestionDialog> {
                 alignment: Alignment.centerLeft,
                 child: CustomText(
                   text: widget.isEditing
-                      ? "Edit Question"
-                      : "Add Question Manually",
+                      ? "Edit QuestionModelHive"
+                      : "Add QuestionModelHive Manually",
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.black,
@@ -125,7 +125,7 @@ class _AddQuestionDialogState extends State<AddQuestionDialog> {
               ),
               const SizedBox(height: 16),
 
-              // Form Section (Question, Points, Type)
+              // Form Section (QuestionModelHive, Points, Type)
               AddQuestionFormSection(
                 questionController: _questionController,
                 pointsController: _pointsController,
@@ -281,7 +281,7 @@ class _AddQuestionDialogState extends State<AddQuestionDialog> {
       options = optList;
     }
 
-    final question = Question(
+    final question = QuestionModelHive(
       id:
           widget.initialQuestion?.id ??
           DateTime.now().millisecondsSinceEpoch.toString(),

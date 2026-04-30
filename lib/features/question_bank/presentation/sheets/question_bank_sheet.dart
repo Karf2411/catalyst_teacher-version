@@ -8,23 +8,27 @@ import 'package:catalyst/core/widgets/custom_button.dart';
 
 class QuestionBankSheet extends StatefulWidget {
   final bool isGlobal;
-  const QuestionBankSheet({super.key, required this.isGlobal});
+  final String? lessonId;
+  const QuestionBankSheet({super.key, required this.isGlobal, this.lessonId});
 
   @override
   State<QuestionBankSheet> createState() => _QuestionBankSheetState();
 }
 
 class _QuestionBankSheetState extends State<QuestionBankSheet> {
-  final List<Question> _selectedQuestions = [];
+  final List<QuestionModelHive> _selectedQuestions = [];
 
   @override
   void initState() {
     super.initState();
-    if (widget.isGlobal) {
-      context.read<QuestionBankCubit>().fetchGlobalBankQuestions();
-    } else {
-      context.read<QuestionBankCubit>().fetchMyBankQuestions();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.isGlobal) {
+        context.read<QuestionBankCubit>().fetchGlobalBankQuestions();
+      } else {
+        context.read<QuestionBankCubit>().fetchMyBankQuestions(widget.lessonId ?? '');
+      }
+    });
   }
 
   @override

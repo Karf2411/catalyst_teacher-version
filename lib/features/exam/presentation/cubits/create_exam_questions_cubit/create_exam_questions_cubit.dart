@@ -9,46 +9,51 @@ class CreateExamQuestionsCubit extends Cubit<CreateExamQuestionsState> {
 
   CreateExamQuestionsCubit(this._repo) : super(CreateExamQuestionsInitial());
 
+  // ================ load questions ====================
   Future<void> loadQuestions() async {
     emit(CreateExamQuestionsLoading());
     final result = await _repo.loadQuestions();
 
     result.fold(
       (failure) => emit(CreateExamQuestionsError(failure.errMessage)),
-      (questions) => emit(CreateExamQuestionsLoaded(questions)),
+      (questions) => _emitLoaded(questions),
     );
   }
 
-  Future<void> addQuestion(Question question) async {
+  // ================ add question ====================
+  Future<void> addQuestion(QuestionModelHive question) async {
     emit(CreateExamQuestionsLoading());
     final result = await _repo.addQuestion(question);
 
     result.fold(
       (failure) => emit(CreateExamQuestionsError(failure.errMessage)),
-      (questions) => emit(CreateExamQuestionsLoaded(questions)),
+      (questions) => _emitLoaded(questions),
     );
   }
 
-  Future<void> updateQuestion(Question question) async {
+  // ================ update question ====================
+  Future<void> updateQuestion(QuestionModelHive question) async {
     emit(CreateExamQuestionsLoading());
     final result = await _repo.updateQuestion(question);
 
     result.fold(
       (failure) => emit(CreateExamQuestionsError(failure.errMessage)),
-      (questions) => emit(CreateExamQuestionsLoaded(questions)),
+      (questions) => _emitLoaded(questions),
     );
   }
 
+  // ================ delete question ====================
   Future<void> deleteQuestion(String id) async {
     emit(CreateExamQuestionsLoading());
     final result = await _repo.deleteQuestion(id);
 
     result.fold(
       (failure) => emit(CreateExamQuestionsError(failure.errMessage)),
-      (questions) => emit(CreateExamQuestionsLoaded(questions)),
+      (questions) => _emitLoaded(questions),
     );
   }
 
+  // ================ clear questions ====================
   Future<void> clearQuestions() async {
     emit(CreateExamQuestionsLoading());
     final result = await _repo.clearQuestions();
@@ -59,6 +64,7 @@ class CreateExamQuestionsCubit extends Cubit<CreateExamQuestionsState> {
     );
   }
 
+  // ================ submit exam ====================
   Future<void> submitExam() async {
     emit(CreateExamQuestionsLoading());
 
@@ -74,7 +80,7 @@ class CreateExamQuestionsCubit extends Cubit<CreateExamQuestionsState> {
 
     // 2. Load Questions from repository
     final questionsResult = await _repo.loadQuestions();
-    List<Question> questions = [];
+    List<QuestionModelHive> questions = [];
     questionsResult.fold((failure) => null, (q) => questions = q);
 
     if (questions.isEmpty) {
@@ -96,6 +102,16 @@ class CreateExamQuestionsCubit extends Cubit<CreateExamQuestionsState> {
         emit(CreateExamQuestionsFinalSuccess(message));
       },
     );
+  }
+
+  Future<void> _emitLoaded(List<QuestionModelHive> questions) async {
+    final infoResult = await _repo.loadExamInfo();
+    String? classId;
+    infoResult.fold(
+      (failure) => null,
+      (info) => classId = info.classIds.isNotEmpty ? info.classIds.first : null,
+    );
+    emit(CreateExamQuestionsLoaded(questions, classId: classId));
   }
 
   void reset() {

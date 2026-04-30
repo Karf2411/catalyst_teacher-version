@@ -14,7 +14,7 @@ class AddQuestionSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const CustomText(
-            text: "Add a Question",
+            text: "Add a QuestionModelHive",
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
@@ -32,12 +32,12 @@ class AddQuestionSheet extends StatelessWidget {
           ),
           AddQuestionOptionItem(
             icon: Icons.folder_special_outlined,
-            label: "Choose from My Question Bank",
+            label: "Choose from My QuestionModelHive Bank",
             onTap: () => Navigator.pop(context, AddQuestionAction.bank),
           ),
           AddQuestionOptionItem(
             icon: Icons.public,
-            label: "Choose from Global Question Bank",
+            label: "Choose from Global QuestionModelHive Bank",
             onTap: () => Navigator.pop(context, AddQuestionAction.globalBank),
           ),
           AddQuestionOptionItem(

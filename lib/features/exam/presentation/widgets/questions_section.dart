@@ -10,7 +10,7 @@ class QuestionsSection extends StatelessWidget {
     required this.onDelete,
   });
 
-  final List<Question> questions;
+  final List<QuestionModelHive> questions;
   final ValueChanged<int> onEdit;
   final ValueChanged<int> onDelete;
 

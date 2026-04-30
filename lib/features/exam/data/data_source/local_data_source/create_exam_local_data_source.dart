@@ -5,10 +5,10 @@ import 'package:hive/hive.dart';
 
 abstract class CreateExamLocalDataSource {
   // questions
-  Future<void> addQuestion(Question question);
-  Future<void> updateQuestion(Question question);
+  Future<void> addQuestion(QuestionModelHive question);
+  Future<void> updateQuestion(QuestionModelHive question);
   Future<void> deleteQuestion(String questionId);
-  Future<List<Question>> loadQuestions();
+  Future<List<QuestionModelHive>> loadQuestions();
   Future<void> clearQuestions();
 
   // exam info
@@ -20,33 +20,38 @@ abstract class CreateExamLocalDataSource {
 class CreateExamLocalDataSourceImpl implements CreateExamLocalDataSource {
   CreateExamLocalDataSourceImpl();
 
-  final Box<Question> _questionsBox = Hive.box<Question>(Constant.questionsKey);
+  final Box<QuestionModelHive> _questionsBox = Hive.box<QuestionModelHive>(
+    Constant.questionsKey,
+  );
   final Box<ExamInfo> _examInfoBox = Hive.box<ExamInfo>(Constant.examInfoKey);
 
   // ===================== questions =====================
 
+  // save question in hive by id
   @override
-  Future<void> addQuestion(Question question) async {
-    // نخزن السؤال بالـ id بتاعه
+  Future<void> addQuestion(QuestionModelHive question) async {
     await _questionsBox.put(question.id, question);
   }
 
+  // update question in hive by id
   @override
-  Future<void> updateQuestion(Question question) async {
-    // نفس الفكرة، لو الـ id موجود هيعمل update
+  Future<void> updateQuestion(QuestionModelHive question) async {
     await _questionsBox.put(question.id, question);
   }
 
+  // delete question from hive by id
   @override
   Future<void> deleteQuestion(String questionId) async {
     await _questionsBox.delete(questionId);
   }
 
+  // load all questions from hive
   @override
-  Future<List<Question>> loadQuestions() async {
+  Future<List<QuestionModelHive>> loadQuestions() async {
     return _questionsBox.values.toList();
   }
 
+  // clear all questions from hive
   @override
   Future<void> clearQuestions() async {
     await _questionsBox.clear();
@@ -54,17 +59,19 @@ class CreateExamLocalDataSourceImpl implements CreateExamLocalDataSource {
 
   // ===================== exam info =====================
 
+  // save exam info in hive by key
   @override
   Future<void> saveExamInfo(ExamInfo examInfo) async {
-    // بما إن ExamInfo HiveType، خزنها زي ما هي
     await _examInfoBox.put(Constant.examInfoKey, examInfo);
   }
 
+  // load exam info from hive by key
   @override
   Future<ExamInfo?> loadExamInfo() async {
     return _examInfoBox.get(Constant.examInfoKey);
   }
 
+  // clear exam info from hive by key
   @override
   Future<void> clearExamInfo() async {
     await _examInfoBox.clear();

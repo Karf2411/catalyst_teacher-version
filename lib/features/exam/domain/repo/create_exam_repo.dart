@@ -5,12 +5,16 @@ import 'package:dartz/dartz.dart';
 
 abstract class CreateExamRepo {
   // ===== exam questions =====
-  Future<Either<Failure, List<Question>>> loadQuestions();
-  Future<Either<Failure, List<Question>>> addQuestion(Question question);
-  Future<Either<Failure, List<Question>>> updateQuestion(
-    Question updatedQuestion,
+  Future<Either<Failure, List<QuestionModelHive>>> loadQuestions();
+  Future<Either<Failure, List<QuestionModelHive>>> addQuestion(
+    QuestionModelHive question,
   );
-  Future<Either<Failure, List<Question>>> deleteQuestion(String questionId);
+  Future<Either<Failure, List<QuestionModelHive>>> updateQuestion(
+    QuestionModelHive updatedQuestion,
+  );
+  Future<Either<Failure, List<QuestionModelHive>>> deleteQuestion(
+    String questionId,
+  );
   Future<Either<Failure, void>> clearQuestions();
 
   // ===== exam info =====
@@ -20,6 +24,6 @@ abstract class CreateExamRepo {
   Future<Either<Failure, String>> createExam(
     String lessonId,
     ExamInfo examInfo,
-    List<Question> questions,
+    List<QuestionModelHive> questions,
   );
 }

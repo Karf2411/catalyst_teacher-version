@@ -1,5 +1,6 @@
 import 'package:catalyst/core/databases/api/constant.dart';
 import 'package:catalyst/core/databases/cache/cache_helper.dart';
+import 'package:catalyst/core/utils/routs.dart';
 import 'package:dio/dio.dart';
 import 'dart:async';
 
@@ -179,7 +180,11 @@ class ApiInterceptors extends Interceptor {
     _isRefreshing = false;
     _failedRequestsQueue.clear();
     await CacheHelper.clearAllData();
-    // Ideally trigger navigation to login here or rely on the UI watching the token state
+    // Navigate to login and clear the entire back stack
+    final context = Routs.navigatorKey.currentContext;
+    if (context != null) {
+      Routs.router.go(Routs.login);
+    }
     handler.next(err);
   }
 }

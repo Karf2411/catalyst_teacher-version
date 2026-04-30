@@ -26,7 +26,7 @@ class AddQuestionSection extends StatelessWidget {
             children: [
               Icon(Icons.add_circle_outline, size: 26, color: AppColors.color1),
               SizedBox(height: 6),
-              CustomText(text: 'Add Question', color: AppColors.color1),
+              CustomText(text: 'Add QuestionModelHive', color: AppColors.color1),
             ],
           ),
         ),

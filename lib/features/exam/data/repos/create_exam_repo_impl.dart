@@ -1,25 +1,31 @@
 import 'package:catalyst/core/errors/cache_failure.dart';
 import 'package:catalyst/core/errors/exceptions.dart';
 import 'package:catalyst/features/exam/data/data_source/local_data_source/create_exam_local_data_source.dart';
+import 'package:catalyst/features/exam/data/data_source/remote_data_source/create_exam_remote_data_source.dart';
 import 'package:catalyst/features/exam/data/models/exam_info_model.dart';
 import 'package:catalyst/features/exam/data/models/question_model.dart';
-import 'package:catalyst/features/exam/data/models/create_exam_request_model.dart';
 import 'package:catalyst/features/exam/domain/repo/create_exam_repo.dart';
 import 'package:dartz/dartz.dart';
 
-import 'package:catalyst/core/databases/api/constant.dart';
 import 'package:catalyst/core/databases/api/dio_service.dart';
 import 'package:dio/dio.dart';
 
 class CreateExamRepoImpl implements CreateExamRepo {
   final CreateExamLocalDataSource _createExamLocalDataSource;
+  final CreateExamRemoteDataSource _createExamRemoteDataSource;
   final DioService dioService;
 
-  CreateExamRepoImpl(this._createExamLocalDataSource, this.dioService);
+  CreateExamRepoImpl(
+    this._createExamLocalDataSource,
+    this.dioService,
+    this._createExamRemoteDataSource,
+  );
 
   // ===================== Add Question =====================
   @override
-  Future<Either<Failure, List<Question>>> addQuestion(Question question) async {
+  Future<Either<Failure, List<QuestionModelHive>>> addQuestion(
+    QuestionModelHive question,
+  ) async {
     try {
       await _createExamLocalDataSource.addQuestion(question);
       final questions = await _createExamLocalDataSource.loadQuestions();
@@ -31,8 +37,8 @@ class CreateExamRepoImpl implements CreateExamRepo {
 
   // ===================== Update Question =====================
   @override
-  Future<Either<Failure, List<Question>>> updateQuestion(
-    Question updatedQuestion,
+  Future<Either<Failure, List<QuestionModelHive>>> updateQuestion(
+    QuestionModelHive updatedQuestion,
   ) async {
     try {
       await _createExamLocalDataSource.updateQuestion(updatedQuestion);
@@ -45,7 +51,7 @@ class CreateExamRepoImpl implements CreateExamRepo {
 
   // ===================== Delete Question =====================
   @override
-  Future<Either<Failure, List<Question>>> deleteQuestion(
+  Future<Either<Failure, List<QuestionModelHive>>> deleteQuestion(
     String questionId,
   ) async {
     try {
@@ -59,7 +65,7 @@ class CreateExamRepoImpl implements CreateExamRepo {
 
   // ===================== Load Questions =====================
   @override
-  Future<Either<Failure, List<Question>>> loadQuestions() async {
+  Future<Either<Failure, List<QuestionModelHive>>> loadQuestions() async {
     try {
       final questions = await _createExamLocalDataSource.loadQuestions();
       return Right(questions);
@@ -120,18 +126,15 @@ class CreateExamRepoImpl implements CreateExamRepo {
   Future<Either<Failure, String>> createExam(
     String lessonId,
     ExamInfo examInfo,
-    List<Question> questions,
+    List<QuestionModelHive> questions,
   ) async {
     try {
-      final requestModel = CreateExamRequestModel.fromDomain(
+      final response = await _createExamRemoteDataSource.createExam(
+        lessonId,
         examInfo,
         questions,
       );
-      final response = await dioService.post(
-        path: EndPoint.createExam.replaceAll('{id}', lessonId),
-        data: requestModel.toJson(),
-      );
-      return Right(response['message'] ?? 'Exam created successfully');
+      return Right(response);
     } catch (e) {
       if (e is DioException) {
         return Left(ServerFailure.fromDioError(e));

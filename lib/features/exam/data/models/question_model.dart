@@ -14,8 +14,18 @@ enum QuestionType {
   trueFalse,
 }
 
+@HiveType(typeId: 3)
+enum QuestionSource {
+  @HiveField(0)
+  manual,
+  @HiveField(1)
+  ai,
+  @HiveField(2)
+  bank,
+}
+
 @HiveType(typeId: 2)
-class Question {
+class QuestionModelHive {
   @HiveField(0)
   final String id;
 
@@ -34,16 +44,59 @@ class Question {
   @HiveField(5)
   final int? points;
 
-  Question({
+  @HiveField(6)
+  final QuestionSource source;
+
+  QuestionModelHive({
     required this.id,
     required this.text,
     required this.type,
     required this.answer,
     this.options = const [],
     this.points = 1,
+    this.source = QuestionSource.manual,
   });
 
-  factory Question.fromAIJson(Map<String, dynamic> json, {int index = 0}) {
+  factory QuestionModelHive.fromBankJson(Map<String, dynamic> json) {
+    final typeStr = json['type']?.toString().toUpperCase() ?? '';
+    final QuestionType questionType;
+    if (typeStr == 'MCQ') {
+      questionType = QuestionType.mcq;
+    } else if (typeStr == 'TRUE_FALSE') {
+      questionType = QuestionType.trueFalse;
+    } else {
+      questionType = QuestionType.shortAnswer;
+    }
+
+    final String answer;
+    if (questionType == QuestionType.mcq ||
+        questionType == QuestionType.trueFalse) {
+      final indices = (json['correctOptionIndex'] as List<dynamic>?)
+          ?.map((e) => e.toString())
+          .toList();
+      answer = indices?.join(',') ?? '';
+    } else {
+      answer = json['answer']?.toString() ?? json['correctAnswer']?.toString() ?? '';
+    }
+
+    return QuestionModelHive(
+      id: json['id']?.toString() ?? DateTime.now().toString(),
+      text: json['text']?.toString() ?? '',
+      type: questionType,
+      answer: answer,
+      options: (json['options'] as List<dynamic>?)
+          ?.map((e) => e.toString())
+          .toList() ??
+          [],
+      points: json['maxPoints'] as int? ?? 1,
+      source: QuestionSource.bank,
+    );
+  }
+
+  factory QuestionModelHive.fromAIJson(
+    Map<String, dynamic> json, {
+    int index = 0,
+  }) {
     final options = (json['options'] as List<dynamic>?)
         ?.map((o) => o.toString())
         .toList();
@@ -70,13 +123,26 @@ class Question {
       questionType = QuestionType.shortAnswer;
     }
 
-    return Question(
+    return QuestionModelHive(
       id: '${DateTime.now().microsecondsSinceEpoch}_$index',
       text: json['question']?.toString() ?? '',
       type: questionType,
       answer: answerValue,
       options: options ?? [],
       points: json['maxPoints'] as int? ?? 1,
+      source: QuestionSource.ai,
     );
+  }
+}
+
+extension QuestionTypeX on QuestionType {
+  String toApiString() {
+    switch (this) {
+      case QuestionType.mcq:
+      case QuestionType.trueFalse:
+        return 'MCQ';
+      case QuestionType.shortAnswer:
+        return 'WRITING';
+    }
   }
 }

@@ -4,6 +4,7 @@ import 'package:catalyst/core/databases/api/dio_service.dart';
 import 'package:catalyst/features/ai/data/data_sources/ai_remote_data_source.dart';
 import 'package:catalyst/features/ai/data/repos/ai_repo_impl.dart';
 import 'package:catalyst/features/ai/presentation/cubit/ai_cubit.dart';
+import 'package:catalyst/features/exam/data/data_source/remote_data_source/create_exam_remote_data_source.dart';
 import 'package:catalyst/features/my%20classes/data/data_source/remote_data_source.dart';
 import 'package:catalyst/features/my%20classes/data/data_sources/exam_details_remote_data_source.dart';
 import 'package:catalyst/features/my%20classes/data/data_sources/student_review_remote_data_source.dart';
@@ -30,6 +31,7 @@ import 'package:catalyst/features/student requests/data/repos/student_requests_r
 import 'package:catalyst/features/student requests/presentation/cubits/approve reject request/approve_reject_request_cubit.dart';
 
 // ===== question bank =====
+import 'package:catalyst/features/question_bank/data/data_sources/question_bank_remote_data_source.dart';
 import 'package:catalyst/features/question_bank/data/repos/question_bank_repo_impl.dart';
 import 'package:catalyst/features/question_bank/domain/repo/question_bank_repo.dart';
 import 'package:catalyst/features/question_bank/presentation/cubit/question_bank_cubit.dart';
@@ -79,9 +81,13 @@ void setupServiceLocator() {
     () => ApproveRejectRequestCubit(getIt<StudentRequestsRepoImpl>()),
   );
 
-  // ========== CREATE EXAM (HIVE) ==========
+  // ========== CREATE EXAM ==========
   getIt.registerLazySingleton<CreateExamLocalDataSource>(
     () => CreateExamLocalDataSourceImpl(),
+  );
+
+  getIt.registerLazySingleton<CreateExamRemoteDataSource>(
+    () => CreateExamRemoteDataSourceImpl(dioService: getIt<DioService>()),
   );
 
   // ========== AI FEATURE ==========
@@ -96,7 +102,13 @@ void setupServiceLocator() {
   getIt.registerFactory<AiCubit>(() => AiCubit(getIt<AiRepoImpl>()));
 
   // ========== QUESTION BANK ==========
-  getIt.registerLazySingleton<QuestionBankRepo>(() => QuestionBankRepoImpl());
+  getIt.registerLazySingleton<QuestionBankRemoteDataSource>(
+    () => QuestionBankRemoteDataSourceImpl(dioService: getIt<DioService>()),
+  );
+
+  getIt.registerLazySingleton<QuestionBankRepo>(
+    () => QuestionBankRepoImpl(remoteDataSource: getIt<QuestionBankRemoteDataSource>()),
+  );
 
   getIt.registerFactory<QuestionBankCubit>(
     () => QuestionBankCubit(getIt<QuestionBankRepo>()),
@@ -107,6 +119,7 @@ void setupServiceLocator() {
     () => CreateExamRepoImpl(
       getIt.get<CreateExamLocalDataSource>(),
       getIt.get<DioService>(),
+      getIt.get<CreateExamRemoteDataSource>(),
     ),
   );
 
