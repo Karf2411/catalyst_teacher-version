@@ -1,20 +1,26 @@
 import 'package:catalyst/core/errors/exceptions.dart';
 import 'package:catalyst/features/auth/data/data_source/remote_data_source.dart';
+import 'package:catalyst/features/auth/data/mappers/auth_session_mapper.dart';
 import 'package:catalyst/features/auth/data/models/update_password_model.dart';
+import 'package:catalyst/features/auth/domain/entities/auth_session_entity.dart';
 import 'package:catalyst/features/auth/domain/repos/auth_repo.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
 class AuthRepoImplementation implements AuthRepo {
-  final RemoteDataSourceImplementation remoteDataSourceImplementation;
-  AuthRepoImplementation({required this.remoteDataSourceImplementation});
+  final AuthRemoteDataSource authRemoteDataSource;
+  AuthRepoImplementation({required this.authRemoteDataSource});
 
   // =================== login ===================
   @override
-  Future<Either<Failure, bool>> login(Map<String, dynamic> loginData) async {
+  Future<Either<Failure, AuthSessionEntity>> login(
+    Map<String, dynamic> loginData,
+  ) async {
     try {
-      final isConfirmed = await remoteDataSourceImplementation.login(loginData);
-      return Right(isConfirmed);
+      final model = await authRemoteDataSource.login(loginData);
+
+      final entity = model.toEntity();
+      return Right(entity);
     } catch (e) {
       if (e is DioException) {
         return Left(ServerFailure.fromDioError(e));
@@ -25,10 +31,12 @@ class AuthRepoImplementation implements AuthRepo {
 
   // =================== signUp ===================
   @override
-  Future<Either<Failure, void>> signUp(Map<String, dynamic> signUpData) async {
+  Future<Either<Failure, String>> signUp(
+    Map<String, dynamic> signUpData,
+  ) async {
     try {
-      await remoteDataSourceImplementation.signUp(signUpData);
-      return const Right(null);
+      final model = await authRemoteDataSource.signUp(signUpData);
+      return Right(model.message);
     } catch (e) {
       if (e is DioException) {
         return Left(ServerFailure.fromDioError(e));
@@ -43,7 +51,7 @@ class AuthRepoImplementation implements AuthRepo {
     Map<String, dynamic> forgotPasswordData,
   ) async {
     try {
-      final response = await remoteDataSourceImplementation.forgotPassword(
+      final response = await authRemoteDataSource.forgotPassword(
         forgotPasswordData,
       );
       return right(response);
@@ -61,8 +69,9 @@ class AuthRepoImplementation implements AuthRepo {
     Map<String, dynamic> resendData,
   ) async {
     try {
-      final response = await remoteDataSourceImplementation
-          .resendVerificationEmail(resendData);
+      final response = await authRemoteDataSource.resendVerificationEmail(
+        resendData,
+      );
       return right(response);
     } catch (e) {
       if (e is DioException) {

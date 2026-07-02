@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:catalyst/core/utils/app_colors.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
 
 class CustomBox extends StatelessWidget {
   final Widget child;

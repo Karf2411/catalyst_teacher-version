@@ -1,15 +1,16 @@
 import 'package:catalyst/core/databases/api/api_interceptors.dart';
 import 'package:catalyst/core/databases/api/api_service.dart';
-import 'package:catalyst/core/databases/api/constant.dart';
+import 'package:catalyst/core/keys/api_constant.dart';
 import 'package:dio/dio.dart';
 
 class DioService extends ApiService {
   final Dio dio;
 
-  // ===== dio service =====
-  DioService({required this.dio}) {
+  DioService({required this.dio, required ApiInterceptors apiInterceptors}) {
     dio.options.baseUrl = EndPoint.baseUrl;
-    dio.interceptors.add(ApiInterceptors());
+
+    dio.interceptors.add(apiInterceptors);
+
     dio.interceptors.add(
       LogInterceptor(
         request: true,

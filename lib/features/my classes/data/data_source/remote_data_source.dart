@@ -1,4 +1,4 @@
-import 'package:catalyst/core/databases/api/constant.dart';
+import 'package:catalyst/core/keys/api_constant.dart';
 import 'package:catalyst/core/databases/api/dio_service.dart';
 import 'package:catalyst/features/my%20classes/data/models/create_class_model.dart';
 import 'package:catalyst/features/my%20classes/data/models/get_my_classes.dart';

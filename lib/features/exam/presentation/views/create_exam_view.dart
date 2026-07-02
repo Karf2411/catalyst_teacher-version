@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/navigation/user_router.dart';
 import 'package:catalyst/features/exam/presentation/controllers/create_exam_controller.dart';
 import 'package:catalyst/features/exam/presentation/cubits/create_exam_info_cubit/create_exam_info_cubit.dart';
 import 'package:catalyst/features/exam/presentation/cubits/create_exam_info_cubit/create_exam_info_state.dart';
@@ -80,9 +80,11 @@ class _CreateExamPageState extends State<CreateExamPage> {
   void _handleListener(BuildContext context, CreateExamInfoState state) {
     if (state is CreateExamInfoSaved) {
       GoRouter.of(context).push(
-        Routs.examQuestions,
+        UserRouter.examQuestions,
         extra: {
-          'defaultPoints': int.tryParse(_controller.defaultPointsController.text.trim()),
+          'defaultPoints': int.tryParse(
+            _controller.defaultPointsController.text.trim(),
+          ),
           'classId': _controller.selectedClass?.id.toString(),
         },
       );

@@ -8,7 +8,7 @@ import 'package:catalyst/features/my%20classes/presentation/widgets/student_exam
 import 'package:catalyst/features/my%20classes/domain/entities/exam_details_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/navigation/user_router.dart';
 import 'package:go_router/go_router.dart';
 
 class ExamStudentsView extends StatefulWidget {
@@ -171,7 +171,7 @@ class _ExamStudentsViewState extends State<ExamStudentsView> {
                                   studentGrade: entity!.students[index],
                                   onTap: () async {
                                     final result = await context.push(
-                                      Routs.studentReview,
+                                      UserRouter.studentReview,
                                       extra: entity!.students[index].id,
                                     );
                                     if (result == true) {

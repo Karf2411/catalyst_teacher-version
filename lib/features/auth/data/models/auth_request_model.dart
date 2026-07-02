@@ -1,4 +1,4 @@
-import 'package:catalyst/core/databases/api/constant.dart';
+import 'package:catalyst/core/keys/api_constant.dart';
 
 class DeviceData {
   final String fcmToken;

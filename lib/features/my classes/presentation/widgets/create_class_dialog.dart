@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/app_colors.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
 import 'package:catalyst/core/widgets/custom_textformfield.dart';
 import 'package:catalyst/features/my%20classes/data/models/create_class_model.dart';

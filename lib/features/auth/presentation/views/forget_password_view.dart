@@ -1,6 +1,6 @@
 import 'package:catalyst/core/widgets/base_scaffold.dart';
-import 'package:catalyst/features/auth/presentation/cubit/forget%20password%20cubit/forget_password_cubit.dart';
-import 'package:catalyst/features/auth/presentation/cubit/forget%20password%20cubit/forget_password_state.dart';
+import 'package:catalyst/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:catalyst/features/auth/presentation/cubit/auth_state.dart';
 import 'package:catalyst/features/auth/presentation/widgets/auth_background.dart';
 import 'package:catalyst/core/widgets/custom_button.dart';
 import 'package:catalyst/core/widgets/custom_textformfield.dart';
@@ -8,7 +8,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/navigation/auth_router.dart';
 
 class ForgetPassword extends StatefulWidget {
   const ForgetPassword({super.key});
@@ -19,24 +19,30 @@ class ForgetPassword extends StatefulWidget {
 
 class _ForgetPasswordState extends State<ForgetPassword> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
+  final TextEditingController emailController = TextEditingController();
   AutovalidateMode autoValidate = AutovalidateMode.disabled;
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      child: BlocListener<ForgetPasswordCubit, ForgetPasswordState>(
+      child: BlocListener<AuthCubit, AuthState>(
         listener: (context, state) {
-          if (state is ForgetPasswordSuccess) {
+          if (state is AuthSuccess) {
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text(state.message)));
-            GoRouter.of(context).push(Routs.sendEmail);
+            GoRouter.of(context).push(AuthRouter.sendEmail);
           }
-          if (state is ForgetPasswordFailure) {
+          if (state is AuthFailure) {
             ScaffoldMessenger.of(
               context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
+            ).showSnackBar(SnackBar(content: Text(state.errMessage)));
           }
         },
         child: Stack(
@@ -51,9 +57,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
 
                     // ===== email textfield =====
                     child: CustomTextformfield(
-                      controller: context
-                          .read<ForgetPasswordCubit>()
-                          .emailController,
+                      controller: emailController,
                       label: 'enter your email',
                       icon: CupertinoIcons.mail,
                       validator: (value) {
@@ -71,7 +75,9 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                     text: 'SEND',
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
-                        context.read<ForgetPasswordCubit>().forgotPassword();
+                        context.read<AuthCubit>().forgotPassword(
+                          email: emailController.text,
+                        );
                       } else {
                         setState(() {
                           autoValidate = AutovalidateMode.onUserInteraction;
@@ -106,9 +112,9 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                 ),
               ),
             ),
-            BlocBuilder<ForgetPasswordCubit, ForgetPasswordState>(
+            BlocBuilder<AuthCubit, AuthState>(
               builder: (context, state) {
-                if (state is ForgetPasswordLoading) {
+                if (state is AuthLoading) {
                   return Container(
                     color: Colors.black.withValues(alpha: 0.5),
                     child: const Center(child: CircularProgressIndicator()),

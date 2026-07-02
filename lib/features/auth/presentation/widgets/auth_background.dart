@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:catalyst/core/utils/assets.dart';
+import 'package:catalyst/core/keys/assets.dart';
 
 class AuthBackground extends StatelessWidget {
   final Widget child;

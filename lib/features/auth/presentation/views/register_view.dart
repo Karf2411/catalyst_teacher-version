@@ -1,11 +1,11 @@
-import 'package:catalyst/core/utils/app_colors.dart';
-import 'package:catalyst/core/utils/assets.dart';
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
+import 'package:catalyst/core/keys/assets.dart';
+import 'package:catalyst/core/navigation/auth_router.dart';
 import 'package:catalyst/core/utils/vlidation.dart';
 import 'package:catalyst/core/widgets/base_scaffold.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
-import 'package:catalyst/features/auth/presentation/cubit/register%20cubit/register_cubit.dart';
-import 'package:catalyst/features/auth/presentation/cubit/register%20cubit/register_state.dart';
+import 'package:catalyst/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:catalyst/features/auth/presentation/cubit/auth_state.dart';
 import 'package:catalyst/features/auth/presentation/widgets/auth_background.dart';
 import 'package:catalyst/core/widgets/custom_button.dart';
 import 'package:catalyst/core/widgets/custom_textformfield.dart';
@@ -25,24 +25,39 @@ class RegisterView extends StatefulWidget {
 class _RegisterViewState extends State<RegisterView> {
   final _formKey = GlobalKey<FormState>();
   AutovalidateMode autoValidate = AutovalidateMode.disabled;
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController userNameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    userNameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      child: BlocListener<RegisterCubit, RegisterCubitState>(
+      child: BlocListener<AuthCubit, AuthState>(
         listener: (context, state) {
-          if (state is RegisterCubitSuccess) {
+          if (state is AuthSuccess) {
             ScaffoldMessenger.of(
               context,
-            ).showSnackBar(SnackBar(content: Text(state.successMessage)));
-            GoRouter.of(context).go(
-              Routs.login,
-              extra: context.read<RegisterCubit>().emailController.text,
-            );
-          } else if (state is RegisterCubitError) {
+            ).showSnackBar(SnackBar(content: Text(state.message)));
+            GoRouter.of(
+              context,
+            ).go(AuthRouter.login, extra: emailController.text);
+          } else if (state is AuthFailure) {
             ScaffoldMessenger.of(
               context,
-            ).showSnackBar(SnackBar(content: Text(state.errorMessage)));
+            ).showSnackBar(SnackBar(content: Text(state.errMessage)));
           }
         },
         child: Stack(
@@ -58,16 +73,14 @@ class _RegisterViewState extends State<RegisterView> {
 
                     // ============= textfields ===========
                     CustomTextformfield(
-                      controller: context.read<RegisterCubit>().nameController,
+                      controller: nameController,
                       label: 'Full name',
                       icon: CupertinoIcons.person,
                       validator: Validation.validateName,
                     ),
                     const SizedBox(height: 20),
                     CustomTextformfield(
-                      controller: context
-                          .read<RegisterCubit>()
-                          .userNameController,
+                      controller: userNameController,
                       label: 'Username',
                       icon: CupertinoIcons.lock,
                       validator: Validation.validatePassword,
@@ -75,7 +88,7 @@ class _RegisterViewState extends State<RegisterView> {
                     const SizedBox(height: 20),
 
                     CustomTextformfield(
-                      controller: context.read<RegisterCubit>().emailController,
+                      controller: emailController,
                       label: 'Email',
                       icon: CupertinoIcons.mail,
                       validator: Validation.validateEmail,
@@ -83,9 +96,7 @@ class _RegisterViewState extends State<RegisterView> {
                     const SizedBox(height: 20),
 
                     CustomTextformfield(
-                      controller: context
-                          .read<RegisterCubit>()
-                          .passwordController,
+                      controller: passwordController,
                       label: 'Password',
                       icon: CupertinoIcons.lock,
                       validator: Validation.validatePassword,
@@ -94,15 +105,13 @@ class _RegisterViewState extends State<RegisterView> {
                     const SizedBox(height: 20),
 
                     CustomTextformfield(
-                      controller: context
-                          .read<RegisterCubit>()
-                          .confirmPasswordController,
+                      controller: confirmPasswordController,
                       label: 'Confirm Password',
                       icon: CupertinoIcons.lock,
                       isPassword: true,
                       validator: (value) => Validation.validateConfirmPassword(
                         value,
-                        context.read<RegisterCubit>().passwordController.text,
+                        passwordController.text,
                       ),
                     ),
 
@@ -113,7 +122,12 @@ class _RegisterViewState extends State<RegisterView> {
                       text: 'SIGN UP',
                       onPressed: () {
                         if (_formKey.currentState!.validate()) {
-                          context.read<RegisterCubit>().signUp();
+                          context.read<AuthCubit>().signUp(
+                            email: emailController.text,
+                            password: passwordController.text,
+                            userName: userNameController.text,
+                            fullName: nameController.text,
+                          );
                         } else {
                           setState(() {
                             autoValidate = AutovalidateMode.always;
@@ -138,7 +152,7 @@ class _RegisterViewState extends State<RegisterView> {
                             padding: EdgeInsets.zero,
                           ),
                           onPressed: () {
-                            GoRouter.of(context).go(Routs.login);
+                            GoRouter.of(context).go(AuthRouter.login);
                           },
                           child: CustomText(
                             text: 'LOGIN',
@@ -154,9 +168,9 @@ class _RegisterViewState extends State<RegisterView> {
             ),
 
             // ===== loading =====
-            BlocBuilder<RegisterCubit, RegisterCubitState>(
+            BlocBuilder<AuthCubit, AuthState>(
               builder: (context, state) {
-                if (state is RegisterCubitLoading) {
+                if (state is AuthLoading) {
                   return Container(
                     color: Colors.black.withValues(alpha: 0.5),
                     child: const Center(child: CircularProgressIndicator()),

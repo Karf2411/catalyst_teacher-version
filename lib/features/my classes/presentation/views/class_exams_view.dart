@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/navigation/user_router.dart';
 import 'package:catalyst/core/widgets/app_bar.dart';
 import 'package:catalyst/core/widgets/base_scaffold.dart';
 import 'package:catalyst/features/my%20classes/presentation/cubits/teacher_exams_cubit/teacher_exams_cubit.dart';
@@ -61,7 +61,10 @@ class _ClassExamsViewState extends State<ClassExamsView> {
                 return ExamCard(
                   exam: exams[index],
                   onTap: () {
-                    context.push(Routs.examStudents, extra: exams[index].id);
+                    context.push(
+                      UserRouter.examStudents,
+                      extra: exams[index].id,
+                    );
                   },
                 );
               },

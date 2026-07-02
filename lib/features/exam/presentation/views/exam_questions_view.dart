@@ -1,3 +1,5 @@
+import 'package:catalyst/core/di/app_scope.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
 import 'package:catalyst/features/ai/presentation/cubit/ai_cubit.dart';
 import 'package:catalyst/features/ai/presentation/sheets/generate_ai_questions_sheet.dart';
 import 'package:catalyst/features/exam/presentation/widgets/add_question_action.dart';
@@ -5,12 +7,11 @@ import 'package:catalyst/features/exam/presentation/widgets/add_question_sheet.d
 import 'package:catalyst/features/question_bank/presentation/cubit/question_bank_cubit.dart';
 import 'package:catalyst/features/question_bank/presentation/sheets/question_bank_sheet.dart';
 import 'package:catalyst/features/question_bank/presentation/views/my_question_bank_view.dart';
-import 'package:catalyst/core/utils/service_locator.dart';
+import 'package:catalyst/core/di/service_locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:catalyst/core/utils/routs.dart';
-import 'package:catalyst/core/utils/app_colors.dart';
+import 'package:catalyst/core/navigation/user_router.dart';
 import 'package:catalyst/core/widgets/app_bar.dart';
 import 'package:catalyst/core/widgets/base_scaffold.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
@@ -32,6 +33,8 @@ class ExamQuestionsPage extends StatefulWidget {
 }
 
 class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
+  get getIt => null;
+
   @override
   void initState() {
     super.initState();
@@ -48,7 +51,7 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(state.message)));
-          GoRouter.of(context).go(Routs.root);
+          GoRouter.of(context).go(UserRouter.root);
         } else if (state is CreateExamQuestionsError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message), backgroundColor: Colors.red),
@@ -191,7 +194,10 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
     }
   }
 
-  Future<void> _showAiGenerationSheet(BuildContext context, String examId) async {
+  Future<void> _showAiGenerationSheet(
+    BuildContext context,
+    String examId,
+  ) async {
     final List<QuestionModelHive>? aiQuestions =
         await showModalBottomSheet<List<QuestionModelHive>>(
           context: context,
@@ -221,17 +227,17 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
   }) async {
     final List<QuestionModelHive>? selectedQuestions =
         await Navigator.push<List<QuestionModelHive>>(
-      context,
-      MaterialPageRoute(
-        builder: (ctx) => BlocProvider<QuestionBankCubit>(
-          create: (ctx) => getIt.get<QuestionBankCubit>(),
-          child: MyQuestionBankView(
-            lessonId: lessonId,
-            existingQuestions: currentQuestions,
+          context,
+          MaterialPageRoute(
+            builder: (ctx) => BlocProvider<QuestionBankCubit>(
+              create: (ctx) => sl.get<QuestionBankCubit>(),
+              child: MyQuestionBankView(
+                lessonId: lessonId,
+                existingQuestions: currentQuestions,
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
     if (mounted && selectedQuestions != null && selectedQuestions.isNotEmpty) {
       final cubit = context.read<CreateExamQuestionsCubit>();
@@ -254,7 +260,7 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
             borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
           ),
           builder: (ctx) => BlocProvider<QuestionBankCubit>(
-            create: (context) => getIt.get<QuestionBankCubit>(),
+            create: (context) => sl.get<QuestionBankCubit>(),
             child: QuestionBankSheet(isGlobal: isGlobal),
           ),
         );
@@ -285,14 +291,19 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
   }
 
   Widget _buildSummaryHeader(List<QuestionModelHive> questions) {
-    final totalPoints =
-        questions.fold<int>(0, (sum, q) => sum + (q.points ?? 1));
-    final manualCount =
-        questions.where((q) => q.source == QuestionSource.manual).length;
-    final aiCount =
-        questions.where((q) => q.source == QuestionSource.ai).length;
-    final bankCount =
-        questions.where((q) => q.source == QuestionSource.bank).length;
+    final totalPoints = questions.fold<int>(
+      0,
+      (sum, q) => sum + (q.points ?? 1),
+    );
+    final manualCount = questions
+        .where((q) => q.source == QuestionSource.manual)
+        .length;
+    final aiCount = questions
+        .where((q) => q.source == QuestionSource.ai)
+        .length;
+    final bankCount = questions
+        .where((q) => q.source == QuestionSource.bank)
+        .length;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -318,8 +329,10 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
                 fontSize: 16,
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.color1.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(20),
@@ -373,11 +386,7 @@ class _StatItem extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: color,
         ),
-        CustomText(
-          text: label,
-          fontSize: 11,
-          color: Colors.grey.shade600,
-        ),
+        CustomText(text: label, fontSize: 11, color: Colors.grey.shade600),
       ],
     );
   }

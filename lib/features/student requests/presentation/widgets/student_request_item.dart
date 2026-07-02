@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/navigation/user_router.dart';
 
 class StudentRequestItem extends StatelessWidget {
   const StudentRequestItem({super.key, required this.student});
@@ -16,7 +16,7 @@ class StudentRequestItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        GoRouter.of(context).push(Routs.studentProfile, extra: 'requests');
+        GoRouter.of(context).push(UserRouter.studentProfile, extra: 'requests');
       },
       child: Padding(
         padding: const EdgeInsets.only(bottom: 16),

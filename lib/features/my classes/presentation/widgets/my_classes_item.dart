@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/navigation/user_router.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
 import 'package:catalyst/core/widgets/custom_box.dart';
 import 'package:catalyst/core/widgets/custom_button.dart';
@@ -84,8 +84,9 @@ class ClassItem extends StatelessWidget {
             const SizedBox(height: 18),
             CustomButton(
               text: 'View Details',
-              onPressed: () =>
-                  GoRouter.of(context).push(Routs.classExams, extra: item.id),
+              onPressed: () => GoRouter.of(
+                context,
+              ).push(UserRouter.classExams, extra: item.id),
             ),
           ],
         ),

@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/app_colors.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
 import 'package:catalyst/features/my%20classes/data/models/teacher_exam_model.dart';
 import 'package:flutter/material.dart';

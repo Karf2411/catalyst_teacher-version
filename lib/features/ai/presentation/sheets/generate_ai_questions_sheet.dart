@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/app_colors.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
 import 'package:catalyst/features/ai/presentation/cubit/ai_cubit.dart';
 import 'package:catalyst/features/ai/presentation/cubit/ai_state.dart';

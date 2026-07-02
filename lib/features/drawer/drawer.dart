@@ -1,8 +1,8 @@
 import 'package:catalyst/core/databases/cache/cache_helper.dart';
-import 'package:catalyst/core/databases/cache/constant.dart';
-import 'package:catalyst/core/utils/app_colors.dart';
-import 'package:catalyst/core/utils/assets.dart';
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
+import 'package:catalyst/core/keys/assets.dart';
+import 'package:catalyst/core/keys/cache_constant.dart';
+import 'package:catalyst/core/navigation/auth_router.dart';
 import 'package:catalyst/features/drawer/drawer_item.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -128,7 +128,7 @@ class CustomDrawer extends StatelessWidget {
                                 key: Constant.userKey,
                               );
 
-                              GoRouter.of(context).go(Routs.login);
+                              GoRouter.of(context).go(AuthRouter.login);
                             },
                           ),
                         ),

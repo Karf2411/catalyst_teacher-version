@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/app_colors.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
 import 'package:catalyst/core/widgets/app_bar.dart';
 import 'package:catalyst/core/widgets/custom_button.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
@@ -50,13 +50,12 @@ class _MyQuestionBankViewState extends State<MyQuestionBankView> {
             ),
           );
           // Refresh the list
-          context.read<QuestionBankCubit>().fetchMyBankQuestions(widget.lessonId);
+          context.read<QuestionBankCubit>().fetchMyBankQuestions(
+            widget.lessonId,
+          );
         } else if (state is AddQuestionsError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
           );
         }
       },
@@ -91,13 +90,10 @@ class _MyQuestionBankViewState extends State<MyQuestionBankView> {
                   // ── Bottom "Add Selected" button ───────────────────────
                   if (_selected.isNotEmpty)
                     Padding(
-                      padding:
-                          const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                       child: CustomButton(
-                        text:
-                            'Add Selected Questions (${_selected.length})',
-                        onPressed: () =>
-                            Navigator.pop(context, _selected),
+                        text: 'Add Selected Questions (${_selected.length})',
+                        onPressed: () => Navigator.pop(context, _selected),
                       ),
                     ),
                 ],
@@ -107,8 +103,7 @@ class _MyQuestionBankViewState extends State<MyQuestionBankView> {
               if (state is AddQuestionsLoading)
                 Container(
                   color: Colors.black26,
-                  child: const Center(
-                      child: CircularProgressIndicator()),
+                  child: const Center(child: CircularProgressIndicator()),
                 ),
             ],
           ),
@@ -139,7 +134,9 @@ class _MyQuestionBankViewState extends State<MyQuestionBankView> {
           final q = questions[index];
           final isSelected = _selected.contains(q);
           final isAlreadyAdded = widget.existingQuestions.any(
-            (eq) => eq.text.trim().toLowerCase() == q.text.trim().toLowerCase() && eq.type == q.type,
+            (eq) =>
+                eq.text.trim().toLowerCase() == q.text.trim().toLowerCase() &&
+                eq.type == q.type,
           );
           return _QuestionBankCard(
             question: q,
@@ -168,8 +165,11 @@ class _MyQuestionBankViewState extends State<MyQuestionBankView> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.folder_open_outlined,
-              size: 64, color: Colors.grey.shade400),
+          Icon(
+            Icons.folder_open_outlined,
+            size: 64,
+            color: Colors.grey.shade400,
+          ),
           const SizedBox(height: 12),
           CustomText(
             text: 'No questions in your bank yet.',
@@ -188,12 +188,10 @@ class _MyQuestionBankViewState extends State<MyQuestionBankView> {
 
   Future<void> _showAddQuestionDialog(BuildContext context) async {
     final cubit = context.read<QuestionBankCubit>();
-    final QuestionModelHive? newQuestion =
-        await showDialog<QuestionModelHive>(
+    final QuestionModelHive? newQuestion = await showDialog<QuestionModelHive>(
       context: context,
-      builder: (dialogContext) => AddQuestionDialog(
-        onSubmit: (q) => Navigator.pop(dialogContext, q),
-      ),
+      builder: (dialogContext) =>
+          AddQuestionDialog(onSubmit: (q) => Navigator.pop(dialogContext, q)),
     );
 
     if (!mounted || newQuestion == null) return;
@@ -227,9 +225,7 @@ class _QuestionBankCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: isSelected
-            ? AppColors.color1.withOpacity(0.08)
-            : Colors.white,
+        color: isSelected ? AppColors.color1.withOpacity(0.08) : Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isSelected ? AppColors.color1 : Colors.grey.shade200,
@@ -260,8 +256,10 @@ class _QuestionBankCard extends StatelessWidget {
               const SizedBox(width: 8),
               if (isAlreadyAdded)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.green.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(20),
@@ -284,8 +282,7 @@ class _QuestionBankCard extends StatelessWidget {
         ),
         enabled: !isAlreadyAdded,
         controlAffinity: ListTileControlAffinity.trailing,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       ),
     );
   }

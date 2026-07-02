@@ -1,6 +1,6 @@
 import 'dart:ui';
-import 'package:catalyst/core/utils/app_colors.dart';
-import 'package:catalyst/core/utils/assets.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
+import 'package:catalyst/core/keys/assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';

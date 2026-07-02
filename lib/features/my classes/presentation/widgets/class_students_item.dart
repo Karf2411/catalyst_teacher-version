@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/navigation/user_router.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
 import 'package:catalyst/core/widgets/custom_box.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +32,7 @@ class ClassStudentsItem extends StatelessWidget {
             fontSize: 15,
           ),
           onTap: () {
-            context.push(Routs.studentProfile, extra: 'class');
+            context.push(UserRouter.studentProfile, extra: 'class');
           },
         ),
       ),

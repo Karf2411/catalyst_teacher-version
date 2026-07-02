@@ -1,12 +1,13 @@
 import 'dart:io';
-
-import 'package:catalyst/core/databases/cache/constant.dart';
-import 'package:catalyst/core/utils/routs.dart';
+import 'package:catalyst/core/app/auth_gate.dart';
+import 'package:catalyst/core/di/app_scope.dart';
+import 'package:catalyst/core/keys/cache_constant.dart';
+import 'package:catalyst/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:catalyst/features/exam/data/models/exam_info_model.dart';
 import 'package:catalyst/features/exam/data/models/question_model.dart';
 import 'package:flutter/material.dart';
-import 'package:catalyst/core/utils/service_locator.dart';
 import 'package:catalyst/core/databases/cache/cache_helper.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -37,8 +38,7 @@ void main() async {
   // init cache
   CacheHelper.init();
 
-  // init service locator
-  setupServiceLocator();
+  setupAppScope();
 
   // init firebase
   if (!Platform.isLinux) {
@@ -53,20 +53,10 @@ void main() async {
   }
 
   // run app
-  runApp(const CatalystTeacher());
-}
-
-class CatalystTeacher extends StatelessWidget {
-  const CatalystTeacher({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      routerConfig: Routs.router,
-      theme: ThemeData(
-        appBarTheme: AppBarTheme(iconTheme: IconThemeData(color: Colors.white)),
-      ),
-    );
-  }
+  runApp(
+    BlocProvider(
+      create: (_) => sl<AuthCubit>()..checkAuth(),
+      child: const AuthGate(),
+    ),
+  );
 }

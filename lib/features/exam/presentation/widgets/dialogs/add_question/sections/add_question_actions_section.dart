@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:catalyst/core/utils/app_colors.dart';
+import 'package:catalyst/core/keys/app_colors.dart';
 import 'package:catalyst/core/widgets/custom_text.dart';
 
 class AddQuestionActionsSection extends StatelessWidget {
@@ -25,9 +25,7 @@ class AddQuestionActionsSection extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.color1,
-          ),
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.color1),
           onPressed: onSubmit,
           child: CustomText(
             text: isEditing ? "Update" : "Add",

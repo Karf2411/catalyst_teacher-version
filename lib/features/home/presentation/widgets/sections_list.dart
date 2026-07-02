@@ -1,4 +1,4 @@
-import 'package:catalyst/core/utils/assets.dart';
+import 'package:catalyst/core/keys/assets.dart';
 import 'package:catalyst/features/home/presentation/widgets/section_list_item.dart';
 import 'package:flutter/material.dart';
 

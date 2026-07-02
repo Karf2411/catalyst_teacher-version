@@ -1,4 +1,4 @@
-import 'package:catalyst/core/databases/cache/constant.dart';
+import 'package:catalyst/core/keys/cache_constant.dart';
 import 'package:catalyst/features/exam/data/models/question_model.dart';
 import 'package:catalyst/features/exam/data/models/exam_info_model.dart';
 import 'package:hive/hive.dart';
